@@ -50,21 +50,21 @@ export const activities = {
 
   latestPosters: [
     {
-      image: "event-new-york-weekend",
-      alt: "纽约周末活动海报",
-      caption: "纽约周末 · 11/27–11/29",
+      image: "event-chanxiu-fortlee",
+      alt: "次第禅修初级班一阶海报",
+      caption: "次第禅修 · 新泽西",
     },
     {
-      image: "event-dawn",
-      alt: "憬醒 I 禅修营海报",
-      caption: "憬醒 I · 水牛城",
+      image: "event-journey-la",
+      alt: "正念之旅第十一期海报",
+      caption: "正念之旅 · 洛杉矶",
     },
   ] as ActivityPoster[],
 
   centerPoster: {
-    image: "event-new-york-weekend",
-    alt: "纽约周末活动海报",
-    caption: "纽约周末 · 11/27–11/29",
+    image: "event-chanxiu-fortlee",
+    alt: "次第禅修初级班一阶海报",
+    caption: "次第禅修 · 新泽西",
   } as ActivityPoster,
 
   regions: [

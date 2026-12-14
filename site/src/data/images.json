@@ -1017,28 +1017,6 @@
    }
   ]
  },
- "event-new-york-weekend": {
-  "w": 1170,
-  "h": 1554,
-  "alpha": false,
-  "variants": [
-   {
-    "w": 480,
-    "h": 638,
-    "file": "event-new-york-weekend-480.webp"
-   },
-   {
-    "w": 900,
-    "h": 1195,
-    "file": "event-new-york-weekend-900.webp"
-   },
-   {
-    "w": 1170,
-    "h": 1554,
-    "file": "event-new-york-weekend-1170.webp"
-   }
-  ]
- },
  "activity-schedule-west": {
   "w": 1200,
   "h": 900,
@@ -1435,6 +1413,40 @@
     "w": 360,
     "h": 480,
     "file": "event-zen-tea-jersey-city-360.webp"
+   }
+  ]
+ },
+ "event-chanxiu-fortlee": {
+  "w": 1275,
+  "h": 1650,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 480,
+    "h": 621,
+    "file": "event-chanxiu-fortlee-480.webp"
+   },
+   {
+    "w": 900,
+    "h": 1165,
+    "file": "event-chanxiu-fortlee-900.webp"
+   }
+  ]
+ },
+ "event-journey-la": {
+  "w": 1280,
+  "h": 1920,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 480,
+    "h": 720,
+    "file": "event-journey-la-480.webp"
+   },
+   {
+    "w": 900,
+    "h": 1350,
+    "file": "event-journey-la-900.webp"
    }
   ]
  }
