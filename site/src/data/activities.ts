@@ -18,6 +18,10 @@ export interface ActivityItem {
 
 export interface ActivityType {
   title: string;
+  image?: string;
+  imageAlt?: string;
+  /** Line art sits on paper; photographs fill their frame. */
+  art?: boolean;
   items: ActivityItem[];
 }
 
@@ -130,6 +134,9 @@ export const activities = {
   types: [
     {
       title: "禅修与闭关",
+      image: "type-meditation-doodle",
+      imageAlt: "静坐人形的墨线小画",
+      art: true,
       items: [
         { name: "半日禅、一日禅", description: "适合初次接触禅修，或想在半天、一天中收摄身心的人；提供坐姿与呼吸的基础引导。" },
         { name: "止观禅修（三、五、七日）", description: "以止观为核心的系统禅修，按三日、五日、七日循序渐进，练习安住与观照。" },
@@ -140,19 +147,24 @@ export const activities = {
     },
     {
       title: "身心与生活",
+      image: "type-tea-pouring",
+      imageAlt: "注茶入盏，热气升起",
       items: [
         { name: "禅茶", description: "在泡茶、奉茶与品茶中练习专注与觉知，让日常的一盏茶成为修行。" },
         { name: "中医养生", description: "从饮食、作息与经络理解身心调养，学习顺应四时的养护方法。" },
         { name: "情绪管理", description: "以正念觉察情绪的生灭，学习看见、接纳而不被情绪带走。" },
         { name: "正念太极", description: "以缓慢动作训练身体觉察与呼吸相随，在动中保持安定。" },
         { name: "正念颂钵", description: "透过颂钵的音声与振动，帮助身心放松，回到当下的感受。" },
-        { name: "正念书法", description: "在一笔一画中收摄心念，练习专注、耐心与当下。" },
+        { name: "静心抄经", description: "在一笔一画中收摄心念，练习专注、耐心与当下。" },
         { name: "正念徒步（和平步行）", description: "把每一步交给觉知，在行走中培养和平、慈悲与相互连接。" },
-        { name: "临终关怀", description: "陪伴临终者与家属，学习面对生死、表达关怀与告别的智慧。" },
+        { name: "临终关怀（生命关怀禅修）", description: "陪伴临终者与家属，学习面对生死、表达关怀与告别的智慧。" },
       ],
     },
     {
       title: "家庭与少年",
+      image: "type-family-stairs",
+      imageAlt: "祖辈与父母牵着孩子走上台阶的插画",
+      art: true,
       items: [
         { name: "智慧父母", description: "以佛法与心理学的视角，练习亲子沟通、情绪陪伴与界限。" },
         { name: "亲子营", description: "父母与孩子共同参与的体验式营队，在游戏与相处中学习觉察。" },

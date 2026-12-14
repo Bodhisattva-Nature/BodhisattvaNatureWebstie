@@ -1483,5 +1483,56 @@
     "file": "event-weekday-schedule-east-900.webp"
    }
   ]
+ },
+ "type-meditation-doodle": {
+  "w": 279,
+  "h": 357,
+  "alpha": true,
+  "variants": [
+   {
+    "w": 279,
+    "h": 357,
+    "file": "type-meditation-doodle-279.webp"
+   },
+   {
+    "w": 279,
+    "h": 357,
+    "file": "type-meditation-doodle-279.webp"
+   }
+  ]
+ },
+ "type-tea-pouring": {
+  "w": 640,
+  "h": 802,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 480,
+    "h": 602,
+    "file": "type-tea-pouring-480.webp"
+   },
+   {
+    "w": 640,
+    "h": 802,
+    "file": "type-tea-pouring-640.webp"
+   }
+  ]
+ },
+ "type-family-stairs": {
+  "w": 843,
+  "h": 1170,
+  "alpha": true,
+  "variants": [
+   {
+    "w": 480,
+    "h": 666,
+    "file": "type-family-stairs-480.webp"
+   },
+   {
+    "w": 800,
+    "h": 1110,
+    "file": "type-family-stairs-800.webp"
+   }
+  ]
  }
 }

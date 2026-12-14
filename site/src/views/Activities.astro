@@ -122,17 +122,28 @@ const eventsHref = href("/events/", "zh");
 
   <section class="section section--cream">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head types-head">
         <div>
           <span class="eyebrow" data-reveal>{activities.typesEyebrow}</span>
           <h2 class="h2" data-reveal style="--i:1">{activities.typesTitle}</h2>
+          <span class="types-ornament" aria-hidden="true"></span>
         </div>
       </div>
 
       <div class="type-grid">
         {activities.types.map((group, i) => (
           <article class="type-card" data-reveal style={`--i:${i}`}>
-            <span class="type-card__index">0{i + 1}</span>
+            <figure class={`type-plate${group.art ? " type-plate--art" : ""}`}>
+              {group.image && (
+                <Img
+                  name={group.image}
+                  alt={group.imageAlt ?? group.title}
+                  sizes="(max-width: 1000px) 90vw, 30vw"
+                  loading="lazy"
+                />
+              )}
+              <span class="type-plate__index" aria-hidden="true">0{i + 1}</span>
+            </figure>
             <h3>{group.title}</h3>
             <ul>
               {group.items.map((item) => (
@@ -804,33 +815,112 @@ const eventsHref = href("/events/", "zh");
   .section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
   .section-head .h2 { margin-top: 0.5rem; }
 
+  .types-head .h2 { margin-bottom: 1.15rem; }
+
+  .types-ornament {
+    display: block;
+    width: 6.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line-strong), transparent);
+    position: relative;
+  }
+
+  .types-ornament::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    background: var(--saffron);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
   .type-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 clamp(2rem, 5vw, 4rem);
+    gap: clamp(1.8rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
     margin-top: clamp(2rem, 4vw, 3rem);
+    align-items: start;
   }
 
   .type-card {
     display: grid;
-    grid-template-columns: 2rem 1fr;
-    column-gap: 0.7rem;
-    padding: 1.5rem 0 1.8rem;
-    border-top: 1px solid var(--line);
+    gap: 0.9rem;
+    padding: 0;
     align-content: start;
   }
 
-  .type-card__index { color: var(--saffron); font-size: 0.68rem; letter-spacing: 0.1em; padding-top: 0.4rem; }
+  .type-card:nth-child(2) { margin-top: clamp(0rem, 2vw, 1.9rem); }
+
+  .type-plate {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .type-plate :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s var(--ease);
+  }
+
+  .type-card:hover .type-plate :global(img) { transform: scale(1.035); }
+
+  /* Line art is drawn on paper; multiply drops the remaining tint out of it. */
+  .type-plate--art {
+    aspect-ratio: 1 / 1;
+    background: var(--cream);
+  }
+
+  .type-plate--art :global(img) {
+    object-fit: contain;
+    padding: 7%;
+    mix-blend-mode: multiply;
+  }
+
+  .type-card:hover .type-plate--art :global(img) { transform: none; }
+
+  .type-plate__index {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.8rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: rgba(253, 248, 234, 0.92);
+    color: var(--saffron);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+  }
 
   .type-card h3 {
-    margin: 0;
+    margin: 0.35rem 0 0;
     font-family: var(--font-display);
-    font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+    font-size: clamp(1.4rem, 2.3vw, 1.85rem);
     font-weight: 400;
     line-height: 1.15;
   }
 
-  .type-card ul { grid-column: 2; list-style: none; padding: 0; margin: 0.9rem 0 0; display: grid; gap: 0.4rem; }
+  .type-card h3::after {
+    content: "";
+    display: block;
+    width: 2.2rem;
+    height: 1px;
+    margin-top: 0.7rem;
+    background: var(--saffron);
+    opacity: 0.55;
+  }
+
+  .type-card ul { list-style: none; padding: 0; margin: 0.35rem 0 0; display: grid; gap: 0.45rem; }
 
   .type-card li { position: relative; padding-left: 0.9rem; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
 
@@ -1074,6 +1164,7 @@ const eventsHref = href("/events/", "zh");
     .activity-explorer { grid-template-columns: 1fr; }
     .explorer-preview { margin-top: 1rem; padding-top: 0; }
     .type-grid { grid-template-columns: 1fr; }
+    .type-card:nth-child(2) { margin-top: 0; }
     .online-head { grid-template-columns: 1fr; }
   }
 
