@@ -1534,5 +1534,22 @@
     "file": "type-family-stairs-800.webp"
    }
   ]
+ },
+ "bg-zen-garden": {
+  "w": 1080,
+  "h": 1080,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 640,
+    "h": 640,
+    "file": "bg-zen-garden-640.webp"
+   },
+   {
+    "w": 1080,
+    "h": 1080,
+    "file": "bg-zen-garden-1080.webp"
+   }
+  ]
  }
 }
