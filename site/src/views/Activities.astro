@@ -814,13 +814,14 @@ const eventsHref = href("/events/", "zh");
   .fact:hover::after { opacity: 0.9; }
 
   .fact[aria-current="true"] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--cream);
+    background: var(--cream);
+    border-color: var(--saffron);
+    color: var(--ink);
+    box-shadow: 0 16px 30px -20px rgba(27, 20, 16, 0.55);
     transform: scale(1.06);
   }
 
-  .fact[aria-current="true"]::after { opacity: 0.85; }
+  .fact[aria-current="true"]::after { opacity: 0.9; color: var(--saffron); }
 
   .activity-explorer {
     display: grid;

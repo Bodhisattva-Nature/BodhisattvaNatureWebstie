@@ -150,7 +150,7 @@ export const activities = {
         { name: "止观禅修（三、五、七日）", description: "以止观为核心的系统禅修，按三日、五日、七日循序渐进，练习安住与观照。" },
         { name: "忏悔禅修", description: "通过礼拜、忏悔与发愿，清理身心负担，重新检视自己的身口意。" },
         { name: "二十一日精进禅修", description: "较长周期的密集用功，适合已有禅修基础、希望深入者。" },
-        { name: "短期闭关", description: "数日至数周的封闭式修持，减少外缘，专一念佛、持咒或观修。" },
+        { name: "短期出家", description: "数日至数周的封闭式修持，减少外缘，专一念佛、持咒或观修。" },
       ],
     },
     {
@@ -207,6 +207,8 @@ export const activities = {
   videos: [
     { label: "往期活动视频 01", id: "t99U65QDaas" },
     { label: "往期活动视频 02", id: "vAFh0j_nsC4" },
+    { label: "往期活动视频 03", id: "9j0TOJ2gpSA" },
+    { label: "往期活动视频 04", id: "MVzYMMgb-k4" },
   ] as ActivityVideo[],
 
   onlineEyebrow: "Zoom",
