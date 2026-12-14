@@ -36,9 +36,17 @@ export interface ActivityVideo {
   id: string;
 }
 
+export interface ActivityScheduleRow {
+  time: string;
+  label: string;
+}
+
 export interface ActivitySchedule {
   label: string;
-  image: string;
+  zone: string;
+  rows: ActivityScheduleRow[];
+  zoom: string;
+  passcode: string;
 }
 
 export const activities = {
@@ -203,11 +211,33 @@ export const activities = {
 
   onlineEyebrow: "Zoom",
   onlineTitle: "线上每日共修",
-  onlineBody: "加西与加东，每日共修。免费参加，无需报名，来信索取 Zoom 链接。",
-  onlineCta: "来信索取 Zoom 链接",
+  onlineBody: "加西与加东，每日共修。免费参加，无需报名，以 Zoom 号码加入即可。",
+  onlineCta: "有问题，来信询问",
   schedules: [
-    { label: "美西课表", image: "activity-schedule-west" },
-    { label: "美东课表", image: "activity-schedule-east" },
+    {
+      label: "美西课表",
+      zone: "温哥华时间 · 周一至周日",
+      rows: [
+        { time: "06:00", label: "晨间禅修" },
+        { time: "08:45", label: "早课" },
+        { time: "14:30", label: "午课" },
+        { time: "19:30", label: "晚课与禅修" },
+      ],
+      zoom: "333 255 1568",
+      passcode: "123456",
+    },
+    {
+      label: "美东课表",
+      zone: "多伦多时间 · 周一至周日",
+      rows: [
+        { time: "06:00", label: "晨间禅修" },
+        { time: "08:45", label: "早课" },
+        { time: "14:30", label: "午课" },
+        { time: "19:30", label: "晚课与禅修" },
+      ],
+      zoom: "299 446 5497",
+      passcode: "123123",
+    },
   ] as ActivitySchedule[],
 };
 

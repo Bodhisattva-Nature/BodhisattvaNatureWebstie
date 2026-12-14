@@ -29,13 +29,19 @@ const eventsHref = href("/events/", "zh");
       <span class="eyebrow" data-reveal>{activities.eyebrow}</span>
       <h1 data-reveal style="--i:1">{activities.title}</h1>
       <p class="lede" data-reveal style="--i:2">{activities.lede}</p>
-      <ul class="activities-facts" data-reveal style="--i:3">
-        {activities.facts.map((fact) => <li>{fact}</li>)}
+      <ul class="activities-facts" data-facts data-reveal style="--i:3">
+        {activities.facts.map((fact, i) => (
+          <li>
+            <a class="fact" href={`#${["explorer", "types", "online"][i]}`} data-fact={["explorer", "types", "online"][i]}>
+              {fact}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   </header>
 
-  <section class="section section--tight-top">
+  <section class="section section--tight-top" id="explorer">
     <div class="wrap activity-explorer" data-explorer>
       <div class="explorer-menu">
         <div class="sec-head sec-head--column">
@@ -135,7 +141,7 @@ const eventsHref = href("/events/", "zh");
     </div>
   </section>
 
-  <section class="section section--cream">
+  <section class="section section--cream" id="types">
     <div class="wrap">
       <div class="sec-head">
         <p class="sec-head__kicker" data-reveal>
@@ -261,7 +267,7 @@ const eventsHref = href("/events/", "zh");
     </div>
   </section>
 
-  <section class="section section--ink activities-online">
+  <section class="section section--ink activities-online" id="online">
     <div class="wrap">
       <div class="online-head">
         <div>
@@ -279,17 +285,33 @@ const eventsHref = href("/events/", "zh");
 
       <div class="schedule-grid">
         {activities.schedules.map((schedule, i) => (
-          <figure class="schedule" data-reveal style={`--i:${i}`}>
-            <figcaption>{schedule.label}</figcaption>
-            <div class="schedule__media">
-              <Img
-                name={schedule.image}
-                alt={schedule.label}
-                sizes="(max-width: 700px) 100vw, 46vw"
-                loading="lazy"
-              />
-            </div>
-          </figure>
+          <article class="schedule-card" data-reveal style={`--i:${i}`}>
+            <p class="schedule-card__eyebrow">{activities.onlineTitle}</p>
+            <h3 class="schedule-card__title">{schedule.label}</h3>
+            <p class="schedule-card__zone">{schedule.zone}</p>
+
+            <ul class="schedule-card__rows">
+              {schedule.rows.map((row) => (
+                <li>
+                  <span class="schedule-card__time">{row.time}</span>
+                  <span class="schedule-card__label">{row.label}</span>
+                </li>
+              ))}
+            </ul>
+
+            <dl class="schedule-card__zoom">
+              <div>
+                <dt>Zoom</dt>
+                <dd>{schedule.zoom}</dd>
+              </div>
+              <div>
+                <dt>密码</dt>
+                <dd>{schedule.passcode}</dd>
+              </div>
+            </dl>
+
+            <p class="schedule-card__note">免费参加 · 最终以群内公告为准</p>
+          </article>
         ))}
       </div>
       <span class="online-word" aria-hidden="true">Zoom</span>
@@ -310,6 +332,33 @@ const eventsHref = href("/events/", "zh");
   </div>
 
   <script>
+    // Hero chips: mark the section the reader is currently in.
+    const factBar = document.querySelector<HTMLElement>("[data-facts]");
+    if (factBar) {
+      const links = Array.from(factBar.querySelectorAll<HTMLAnchorElement>("a[data-fact]"));
+      const pairs = links
+        .map((link) => ({ link, section: document.getElementById(link.dataset.fact ?? "") }))
+        .filter((pair): pair is { link: HTMLAnchorElement; section: HTMLElement } => pair.section !== null);
+
+      const setActive = (id: string | null) => {
+        for (const link of links) {
+          link.setAttribute("aria-current", String(link.dataset.fact === id));
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const hit = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (hit) setActive(hit.target.id);
+        },
+        { rootMargin: "-42% 0px -50% 0px", threshold: [0, 0.2, 0.6] },
+      );
+
+      for (const { section } of pairs) observer.observe(section);
+    }
+
     // Region explorer: continents first, centres on hover/click, poster on centre hover.
     const explorer = document.querySelector<HTMLElement>("[data-explorer]");
     if (explorer) {
@@ -729,20 +778,49 @@ const eventsHref = href("/events/", "zh");
   .activities-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
+    gap: 0.7rem;
     list-style: none;
     padding: 0;
-    margin: 2rem 0 0;
+    margin: 2.3rem 0 0;
   }
 
-  .activities-facts li {
-    border: 1px solid rgba(164, 119, 31, 0.42);
+  .fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.82rem 1.6rem;
+    border: 1px solid rgba(164, 119, 31, 0.45);
     border-radius: 999px;
-    padding: 0.42em 1em;
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
     color: var(--ink-soft);
+    font-size: 0.88rem;
+    letter-spacing: 0.14em;
+    transition: color 0.3s var(--ease), background 0.3s var(--ease),
+      border-color 0.3s var(--ease), transform 0.3s var(--ease);
   }
+
+  .fact::after {
+    content: "↓";
+    font-size: 0.9em;
+    opacity: 0.45;
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+
+  .fact:hover {
+    color: var(--saffron);
+    border-color: var(--saffron);
+    transform: translateY(-2px);
+  }
+
+  .fact:hover::after { opacity: 0.9; }
+
+  .fact[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--cream);
+    transform: scale(1.06);
+  }
+
+  .fact[aria-current="true"]::after { opacity: 0.85; }
 
   .activity-explorer {
     display: grid;
@@ -1269,22 +1347,99 @@ const eventsHref = href("/events/", "zh");
   .online-head { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; }
   .online-lede { color: rgba(243, 231, 210, 0.76); max-width: 42ch; line-height: 1.6; margin: 0 0 1.5rem; }
 
-  .schedule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3rem); margin-top: clamp(2.5rem, 5vw, 4rem); position: relative; z-index: 1; }
-
-  .schedule { margin: 0; display: grid; gap: 0.8rem; }
-  .schedule figcaption { color: var(--gold-bright); font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 300; }
-  .schedule__media {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border: 1px solid rgba(243, 231, 210, 0.3);
-    background: var(--paper);
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3.5vw, 2.6rem);
+    margin-top: clamp(2.6rem, 5vw, 4rem);
+    position: relative;
+    z-index: 1;
   }
 
-  .schedule__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .schedule-card {
+    background: var(--paper);
+    color: var(--ink);
+    padding: clamp(1.6rem, 3vw, 2.4rem);
+    box-shadow: 0 34px 60px -44px rgba(0, 0, 0, 0.6);
+  }
+
+  .schedule-card__eyebrow {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--saffron);
+  }
+
+  .schedule-card__title {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 3vw, 2.5rem);
+    line-height: 1.08;
+  }
+
+  .schedule-card__zone {
+    margin: 0.45rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+
+  .schedule-card__rows {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .schedule-card__rows li {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1rem, 3vw, 2.2rem);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .schedule-card__time {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--maroon);
+    min-width: 4.7rem;
+  }
+
+  .schedule-card__label { font-size: 0.98rem; }
+
+  .schedule-card__zoom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 2.4rem;
+    margin: 1.35rem 0 0;
+  }
+
+  .schedule-card__zoom div { display: flex; align-items: baseline; gap: 0.6rem; }
+
+  .schedule-card__zoom dt {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--saffron);
+  }
+
+  .schedule-card__zoom dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+  }
+
+  .schedule-card__note {
+    margin: 1.1rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
   }
 
   .online-word {
@@ -1313,6 +1468,8 @@ const eventsHref = href("/events/", "zh");
   @media (max-width: 640px) {
     .gallery-carousel { --gallery-gap: 0.75rem; }
     .gallery-card { flex-basis: 100%; }
+    .activities-facts { gap: 0.5rem; margin-top: 1.9rem; }
+    .fact { padding: 0.68rem 1.05rem; font-size: 0.78rem; letter-spacing: 0.06em; gap: 0.5rem; }
     .gallery-arrow { width: 36px; height: 36px; top: 38%; }
     .gallery-arrow--prev { left: 4px; }
     .gallery-arrow--next { right: 4px; }

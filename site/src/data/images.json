@@ -1017,30 +1017,6 @@
    }
   ]
  },
- "activity-schedule-west": {
-  "w": 1200,
-  "h": 900,
-  "alpha": false,
-  "variants": [
-   {
-    "w": 1200,
-    "h": 900,
-    "file": "activity-schedule-west-1200.webp"
-   }
-  ]
- },
- "activity-schedule-east": {
-  "w": 1200,
-  "h": 900,
-  "alpha": false,
-  "variants": [
-   {
-    "w": 1200,
-    "h": 900,
-    "file": "activity-schedule-east-1200.webp"
-   }
-  ]
- },
  "activity-autumn-park": {
   "w": 2240,
   "h": 1260,
@@ -1492,12 +1468,7 @@
    {
     "w": 279,
     "h": 357,
-    "file": "type-meditation-doodle-279.webp"
-   },
-   {
-    "w": 279,
-    "h": 357,
-    "file": "type-meditation-doodle-279.webp"
+    "file": "type-meditation-doodle.webp"
    }
   ]
  },
