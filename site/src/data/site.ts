@@ -378,7 +378,7 @@ export const programs: Program[] = [
     links: [
       {
         label: "Watch the video series",
-        href: "https://www.youtube.com/@bodhinature",
+        href: "https://youtu.be/cEcin_GxTnw",
       },
     ],
     cta: "Watch the series",
