@@ -38,8 +38,13 @@ const eventsHref = href("/events/", "zh");
   <section class="section section--tight-top">
     <div class="wrap activity-explorer" data-explorer>
       <div class="explorer-menu">
-        <span class="eyebrow" data-reveal>{activities.explorerEyebrow}</span>
-        <h2 class="h2" data-reveal style="--i:1;margin-top:.55rem">{activities.explorerTitle}</h2>
+        <div class="sec-head sec-head--column">
+          <p class="sec-head__kicker" data-reveal>
+            <span class="sec-head__num">01</span>
+            <span class="sec-head__label">{activities.explorerEyebrow}</span>
+          </p>
+          <h2 class="sec-head__title" data-reveal style="--i:1">{activities.explorerTitle}</h2>
+        </div>
 
         <ul class="region-list" data-reveal style="--i:2">
           {activities.regions.map((region, i) => (
@@ -132,12 +137,12 @@ const eventsHref = href("/events/", "zh");
 
   <section class="section section--cream">
     <div class="wrap">
-      <div class="section-head types-head">
-        <div>
-          <span class="eyebrow" data-reveal>{activities.typesEyebrow}</span>
-          <h2 class="h2" data-reveal style="--i:1">{activities.typesTitle}</h2>
-          <span class="types-ornament" aria-hidden="true"></span>
-        </div>
+      <div class="sec-head">
+        <p class="sec-head__kicker" data-reveal>
+          <span class="sec-head__num">02</span>
+          <span class="sec-head__label">{activities.typesEyebrow}</span>
+        </p>
+        <h2 class="sec-head__title" data-reveal style="--i:1">{activities.typesTitle}</h2>
       </div>
 
       <div class="type-grid">
@@ -171,12 +176,15 @@ const eventsHref = href("/events/", "zh");
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="sec-head sec-head--split">
         <div>
-          <span class="eyebrow" data-reveal>{activities.galleryEyebrow}</span>
-          <h2 class="h2" data-reveal style="--i:1">{activities.galleryTitle}</h2>
+          <p class="sec-head__kicker" data-reveal>
+            <span class="sec-head__num">03</span>
+            <span class="sec-head__label">{activities.galleryEyebrow}</span>
+          </p>
+          <h2 class="sec-head__title" data-reveal style="--i:1">{activities.galleryTitle}</h2>
         </div>
-        <p class="small muted gallery-note" data-reveal style="--i:2">{activities.galleryNote}</p>
+        <p class="sec-head__note" data-reveal style="--i:2">{activities.galleryNote}</p>
       </div>
 
       <div class="gallery-carousel" data-carousel data-reveal>
@@ -222,12 +230,15 @@ const eventsHref = href("/events/", "zh");
 
   <section class="section section--cream">
     <div class="wrap">
-      <div class="videos-head">
+      <div class="sec-head sec-head--split">
         <div>
-          <span class="eyebrow" data-reveal>{activities.videosEyebrow}</span>
-          <h2 class="h2" data-reveal style="--i:1">{activities.videosTitle}</h2>
+          <p class="sec-head__kicker" data-reveal>
+            <span class="sec-head__num">04</span>
+            <span class="sec-head__label">{activities.videosEyebrow}</span>
+          </p>
+          <h2 class="sec-head__title" data-reveal style="--i:1">{activities.videosTitle}</h2>
         </div>
-        <p class="small muted" data-reveal style="--i:2">{activities.videosNote}</p>
+        <p class="sec-head__note" data-reveal style="--i:2">{activities.videosNote}</p>
       </div>
 
       <div class="video-embeds">
@@ -254,8 +265,11 @@ const eventsHref = href("/events/", "zh");
     <div class="wrap">
       <div class="online-head">
         <div>
-          <span class="eyebrow" data-reveal>{activities.onlineEyebrow}</span>
-          <h2 class="h2" data-reveal style="--i:1">{activities.onlineTitle}</h2>
+          <p class="sec-head__kicker" data-reveal>
+            <span class="sec-head__num">05</span>
+            <span class="sec-head__label">{activities.onlineEyebrow}</span>
+          </p>
+          <h2 class="sec-head__title" data-reveal style="--i:1">{activities.onlineTitle}</h2>
         </div>
         <div>
           <p class="online-lede" data-reveal style="--i:2">{activities.onlineBody}</p>
@@ -568,12 +582,89 @@ const eventsHref = href("/events/", "zh");
 <style>
   :global([hidden]) { display: none !important; }
 
+  /* ---------- page rhythm: one spacing scale for every block ---------- */
+  .section { padding-block: clamp(3.4rem, 6.4vw, 5.75rem); }
+
+  /* The sand tone from the hero becomes the alternation on this page. */
+  .section--cream { background: var(--paper-deep); }
+  .section--tight-top { padding-top: clamp(1.6rem, 3vw, 2.6rem); }
+
+  .region-list { margin-top: 1.9rem; }
+  .sec-head--column { margin-bottom: 0; }
+  .explorer-preview { padding-top: 0; }
+  .type-grid { margin-top: 0; }
+  .gallery-carousel { margin-top: 0; }
+  .video-embeds { margin-top: 0; }
+
+  /* ---------- shared section head: number, label, title, optional note ---------- */
+  .sec-head { margin-bottom: clamp(1.8rem, 3.2vw, 2.8rem); }
+
+  .sec-head--split {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .sec-head__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sec-head__kicker::after {
+    content: "";
+    width: clamp(2rem, 5vw, 4.5rem);
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .sec-head__num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: var(--saffron);
+  }
+
+  .sec-head__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  html[lang="zh-Hans"] .sec-head__title { line-height: 1.2; letter-spacing: 0.005em; }
+
+  .sec-head__note {
+    max-width: 30ch;
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .section--ink .sec-head__title { color: #f3e7d2; }
+  .section--ink .sec-head__kicker { color: rgba(243, 231, 210, 0.62); }
+  .section--ink .sec-head__kicker::after { background: rgba(243, 231, 210, 0.3); }
+  .section--ink .sec-head__num { color: var(--gold-bright); }
+
   .activities-head {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    padding-top: calc(var(--header-h) + clamp(4rem, 9vw, 8rem));
-    padding-bottom: clamp(4rem, 9vw, 7.5rem);
+    padding-top: calc(var(--header-h) + clamp(3.4rem, 7vw, 6.2rem));
+    padding-bottom: clamp(2.6rem, 5vw, 4.4rem);
     background: var(--paper);
   }
 
@@ -620,6 +711,8 @@ const eventsHref = href("/events/", "zh");
     max-width: 13ch;
     position: relative;
     margin-block: 0.4em 0;
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
 
   .activities-head h1::after {
@@ -883,29 +976,6 @@ const eventsHref = href("/events/", "zh");
   .poster-single figcaption { width: 100%; display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: 0.76rem; }
   .poster-single figcaption small { color: var(--saffron); }
 
-  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
-  .section-head .h2 { margin-top: 0.5rem; }
-
-  .types-head .h2 { margin-bottom: 1.15rem; }
-
-  .types-ornament {
-    display: block;
-    width: 6.5rem;
-    height: 1px;
-    background: linear-gradient(90deg, var(--line-strong), transparent);
-    position: relative;
-  }
-
-  .types-ornament::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    background: var(--saffron);
-    transform: translate(-50%, -50%) rotate(45deg);
-  }
 
   .type-grid {
     display: grid;
@@ -1164,9 +1234,6 @@ const eventsHref = href("/events/", "zh");
     transform: scale(1.4);
   }
 
-  .videos-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
-  .videos-head .h2 { margin-top: 0.5rem; }
-  .videos-head .small { max-width: 34ch; }
   .video-embeds {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
