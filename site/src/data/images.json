@@ -1449,5 +1449,39 @@
     "file": "event-journey-la-900.webp"
    }
   ]
+ },
+ "event-monastic-retreat-buffalo": {
+  "w": 1086,
+  "h": 1448,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 480,
+    "h": 640,
+    "file": "event-monastic-retreat-buffalo-480.webp"
+   },
+   {
+    "w": 900,
+    "h": 1200,
+    "file": "event-monastic-retreat-buffalo-900.webp"
+   }
+  ]
+ },
+ "event-weekday-schedule-east": {
+  "w": 1545,
+  "h": 1999,
+  "alpha": false,
+  "variants": [
+   {
+    "w": 480,
+    "h": 621,
+    "file": "event-weekday-schedule-east-480.webp"
+   },
+   {
+    "w": 900,
+    "h": 1164,
+    "file": "event-weekday-schedule-east-900.webp"
+   }
+  ]
  }
 }

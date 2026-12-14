@@ -59,6 +59,16 @@ export const activities = {
       alt: "正念之旅第十一期海报",
       caption: "正念之旅 · 洛杉矶",
     },
+    {
+      image: "event-monastic-retreat-buffalo",
+      alt: "短期出家禅修营海报",
+      caption: "短期出家 · 水牛城",
+    },
+    {
+      image: "event-weekday-schedule-east",
+      alt: "美东文殊心安讲堂周中课表",
+      caption: "周中课表 · 美东",
+    },
   ] as ActivityPoster[],
 
   centerPoster: {
