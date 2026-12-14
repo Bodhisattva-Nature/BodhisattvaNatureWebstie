@@ -1070,12 +1070,12 @@ const eventsHref = href("/events/", "zh");
     align-content: start;
   }
 
-  .type-card:nth-child(2) { margin-top: clamp(0rem, 2vw, 1.9rem); }
+
 
   .type-plate {
     position: relative;
     margin: 0;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--paper);
     border: 1px solid var(--line);
@@ -1091,16 +1091,12 @@ const eventsHref = href("/events/", "zh");
 
   .type-card:hover .type-plate :global(img) { transform: scale(1.035); }
 
-  /* Line art is drawn on paper; multiply drops the remaining tint out of it. */
-  .type-plate--art {
-    aspect-ratio: 1 / 1;
-    background: var(--cream);
-  }
+  /* Line art is cut out of its paper, so it sits straight on the plate. */
+  .type-plate--art { background: var(--cream); }
 
   .type-plate--art :global(img) {
     object-fit: contain;
     padding: 7%;
-    mix-blend-mode: multiply;
   }
 
   .type-card:hover .type-plate--art :global(img) { transform: none; }
@@ -1139,26 +1135,49 @@ const eventsHref = href("/events/", "zh");
     opacity: 0.55;
   }
 
-  .type-card ul { list-style: none; padding: 0; margin: 0.35rem 0 0; display: grid; gap: 0.45rem; }
+  .type-card ul { list-style: none; padding: 0; margin: 0.45rem 0 0; display: grid; gap: 0.55rem; }
 
-  .type-card li { position: relative; padding-left: 0.9rem; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
+  .type-card li {
+    position: relative;
+    padding-left: 1.15rem;
+    color: var(--ink-soft);
+    font-size: clamp(1.02rem, 1.35vw, 1.16rem);
+    line-height: 1.5;
+  }
 
   .type-card li::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 0.65em;
-    width: 4px;
-    height: 4px;
+    top: 0.68em;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: var(--gold);
+    transition: background 0.25s var(--ease), transform 0.3s var(--ease);
   }
+
+  .type-item:hover::before,
+  .type-item:focus-visible::before { background: var(--saffron); transform: scale(1.4); }
 
   .type-item { cursor: help; outline: none; }
 
-  .type-item > span:first-child { border-bottom: 1px dotted var(--line-strong); }
+  .type-item > span:first-child {
+    display: inline-block;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    border-bottom: 1px dotted var(--line);
+    transform-origin: left center;
+    transition: transform 0.35s var(--ease), color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
 
-  .type-item:focus-visible > span:first-child { border-color: var(--saffron); color: var(--saffron); }
+  .type-item:hover > span:first-child,
+  .type-item:focus-visible > span:first-child {
+    color: var(--saffron);
+    border-color: rgba(191, 106, 30, 0.45);
+    transform: scale(1.07);
+  }
 
   .type-item__pop {
     position: absolute;

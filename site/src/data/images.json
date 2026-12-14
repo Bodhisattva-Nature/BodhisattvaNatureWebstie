@@ -1461,13 +1461,13 @@
   ]
  },
  "type-meditation-doodle": {
-  "w": 279,
-  "h": 357,
+  "w": 273,
+  "h": 350,
   "alpha": true,
   "variants": [
    {
-    "w": 279,
-    "h": 357,
+    "w": 273,
+    "h": 350,
     "file": "type-meditation-doodle.webp"
    }
   ]
@@ -1490,18 +1490,18 @@
   ]
  },
  "type-family-stairs": {
-  "w": 843,
-  "h": 1170,
+  "w": 834,
+  "h": 1165,
   "alpha": true,
   "variants": [
    {
     "w": 480,
-    "h": 666,
+    "h": 671,
     "file": "type-family-stairs-480.webp"
    },
    {
     "w": 800,
-    "h": 1110,
+    "h": 1118,
     "file": "type-family-stairs-800.webp"
    }
   ]
