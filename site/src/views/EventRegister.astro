@@ -1,0 +1,120 @@
+---
+import Base from "../layouts/Base.astro";
+import { getContent, type Lang } from "../i18n";
+import { href } from "../lib/url";
+import { APP_ENABLED } from "../lib/app/config";
+
+interface Props { lang?: Lang }
+const lang: Lang = Astro.props.lang ?? "en";
+const { t } = getContent(lang);
+const { loading, failed, online, status, event } = t.app;
+const a = { failed, online, status, event };
+const links = { account: href("/account/", lang), events: href("/events/", lang) };
+---
+
+<Base lang={lang} title={`${event.title} — ${t.site.name}`} description={t.app.live.note}>
+  <header class="page-head">
+    <div class="wrap">
+      <span class="eyebrow">{event.eyebrow}</span>
+      <h1>{event.title}</h1>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:0">
+    <div
+      class="wrap wrap--narrow"
+      data-app
+      data-t={JSON.stringify(a)}
+      data-locale={lang === "zh" ? "zh-CN" : "en"}
+      data-links={JSON.stringify(links)}
+    >
+      <p class="app-note">{APP_ENABLED ? loading : t.app.unavailable}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { APP_ENABLED } from "../lib/app/config";
+  import { api, errorText, esc, fill, formatWhen, getSession, hasEnded, mount, type ApiEvent, type Strings } from "../lib/app/client";
+
+  const ctx = mount<Strings<"failed" | "online" | "status" | "event">>();
+  const id = new URLSearchParams(location.search).get("id");
+
+  if (ctx && APP_ENABLED) {
+    const { root, t, locale, links } = ctx;
+    const e = t.event;
+    const back = `<p><a class="app-link" href="${links.events}">← ${esc(e.back)}</a></p>`;
+    const siteName = document.title.split(" — ").pop();
+
+    async function render() {
+      let event: ApiEvent;
+      try {
+        if (!id) throw new Error();
+        event = await api<ApiEvent>(`/events/${encodeURIComponent(id)}`);
+      } catch {
+        root.innerHTML = `<p class="app-note">${esc(e.notFound)}</p>${back}`;
+        return;
+      }
+
+      const mine = event.myRegistrationStatus;
+      const going = mine != null && mine !== "CANCELED";
+      const taken = event.registeredCount ?? 0;
+
+      let action: string;
+      if (event.status === "CANCELED") action = `<p class="app-note">${esc(e.canceled)}</p>`;
+      else if (going) {
+        action = `
+          <span class="app-tag">${esc(t.status[mine as keyof typeof t.status] ?? mine)}</span>
+          ${hasEnded(event) ? "" : `<button class="app-link" type="button" data-act="cancel">${esc(e.cancel)}</button>`}`;
+      } else if (hasEnded(event)) action = `<p class="app-note">${esc(e.ended)}</p>`;
+      else if (event.registrationFormJson?.enabled) action = `<p class="app-note">${esc(e.formOnly)}</p>`;
+      else if (!getSession()) {
+        const next = encodeURIComponent(location.pathname + location.search);
+        action = `<a class="btn" href="${links.account}?next=${next}">${esc(e.signInToRegister)}</a>`;
+      } else action = `<button class="btn" type="button" data-act="register">${esc(e.register)}</button>`;
+
+      root.innerHTML = `
+        <article class="app-body">
+          ${event.coverUrl ? `<figure class="app-cover media"><img src="${esc(event.coverUrl)}" alt="" /></figure>` : ""}
+          <h2>${esc(event.title)}</h2>
+          <dl class="app-facts">
+            <div><dt>${esc(e.when)}</dt><dd>${esc(formatWhen(event.startTime, event.endTime, locale))}</dd></div>
+            <div><dt>${esc(e.where)}</dt><dd>${esc(event.isOnline ? t.online : event.locationText)}</dd></div>
+            ${event.organization ? `<div><dt>${esc(e.host)}</dt><dd>${esc(event.organization.name)}</dd></div>` : ""}
+            <div><dt>${esc(e.places)}</dt><dd>${esc(
+              event.capacity ? fill(e.placesOf, { n: taken, cap: event.capacity }) : fill(e.registered, { n: taken })
+            )}</dd></div>
+          </dl>
+          ${event.description ? `<p class="app-text">${esc(event.description)}</p>` : ""}
+          <div class="app-row">${action}</div>
+          <p class="app-error" role="alert" hidden></p>
+          ${back}
+        </article>`;
+      document.title = `${event.title} — ${siteName}`;
+
+      root.querySelector<HTMLButtonElement>("[data-act]")?.addEventListener("click", async (click) => {
+        const button = click.currentTarget as HTMLButtonElement;
+        const registering = button.dataset.act === "register";
+        if (!registering && !confirm(e.cancelConfirm)) return;
+        button.disabled = true;
+        try {
+          if (registering) {
+            await api(`/events/${event.id}/register`, {
+              method: "POST",
+              body: {},
+              headers: { "Idempotency-Key": crypto.randomUUID() },
+            });
+          } else await api(`/events/${event.id}/register/cancel`, { method: "POST" });
+          render();
+        } catch (failure) {
+          const error = root.querySelector<HTMLElement>(".app-error")!;
+          error.textContent = errorText(failure, t.failed);
+          error.hidden = false;
+          button.disabled = false;
+        }
+      });
+    }
+
+    render();
+  }
+</script>

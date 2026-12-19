@@ -9,6 +9,8 @@ export const routes: string[] = [
   "/wisdom/",
   "/community/",
   "/events/",
+  "/events/register/",
+  "/account/",
   "/volunteer/",
   "/donate/",
   "/contact/",
