@@ -4,6 +4,7 @@ import { getContent, contact, type Lang } from "../i18n";
 import { href, oppositeHref } from "../lib/url";
 import Search from "./Search.astro";
 import Img from "./Img.astro";
+import { APP_ENABLED } from "../lib/app/config";
 
 interface Props { lang?: Lang }
 const lang: Lang = Astro.props.lang ?? "en";
@@ -108,6 +109,11 @@ let drawerNo = 0;
         {t.external.website.label}
         <span class="zh-menu__arrow" aria-hidden="true">↗</span>
       </a>
+      {APP_ENABLED && (
+        <a class="zh-menu__item" href={href("/account/", lang)} aria-current={isActive("/account/") ? "page" : undefined}>
+          {t.app.navAccount}
+        </a>
+      )}
     </div>
 
     <Search lang={lang} />
@@ -182,6 +188,12 @@ let drawerNo = 0;
       {t.external.website.label}
       <span>↗</span>
     </a>
+    {APP_ENABLED && (
+      <a href={href("/account/", lang)}>
+        {t.app.navAccount}
+        <span>08</span>
+      </a>
+    )}
   </nav>
   <div class="drawer__foot">
     <p><strong>{contact.email}</strong></p>

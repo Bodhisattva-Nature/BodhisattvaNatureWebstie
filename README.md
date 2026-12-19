@@ -130,6 +130,34 @@ Pages once in **Settings → Pages → Build and deployment → Source: GitHub A
 `onenesslight.org`, and enable HTTPS after GitHub issues the certificate. Full detail is in
 [`docs/BUILD.md`](docs/BUILD.md).
 
+## Accounts and online registration
+
+The account and event registration pages talk to the Allasone API,
+the backend the mobile app uses, straight from the visitor's browser. They are
+switched on at build time:
+
+| Variable | Purpose |
+| --- | --- |
+| `PUBLIC_API_BASE` | Address of the API. Unset: the pages say registration is not available and the header has no Account link |
+| `PUBLIC_ORG_ID` | Optional. List only this organisation's events on the events page |
+| `PUBLIC_GOOGLE_CLIENT_ID` | Optional. Show "Sign in with Google"; the site's origin must be allowed for that client |
+
+The API only answers browsers on origins it has been told about, so the
+deployed site's origin has to be added to the API's allowed origins. For local
+work, run the forwarding proxy beside the dev server:
+
+```bash
+cd site
+API_PROXY_TARGET=<api address> node scripts/dev-api-proxy.mjs
+PUBLIC_API_BASE=http://localhost:8787 npm run dev
+```
+
+Pages: `/account/` (sign in, my registrations and, for people who run a
+centre's events, publishing, editing and cancelling them and seeing who
+registered) and `/events/register/?id=…` (details, register, cancel), each
+with a `/zh/` counterpart. The events page gains an
+"Open for registration" section when the API returns events.
+
 ## Provenance and limits
 
 Every sentence comes from the original pages. Programme copy, the Four Noble Truths, the seven-point posture,

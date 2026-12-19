@@ -1,0 +1,202 @@
+---
+import Base from "../layouts/Base.astro";
+import { getContent, type Lang } from "../i18n";
+import { href } from "../lib/url";
+import { APP_ENABLED } from "../lib/app/config";
+import OrganisePanel from "../components/OrganisePanel.astro";
+
+interface Props { lang?: Lang }
+const lang: Lang = Astro.props.lang ?? "en";
+const { t } = getContent(lang);
+const { loading, failed, online, status, account } = t.app;
+const a = { loading, failed, online, status, account };
+const links = { event: href("/events/register/", lang), events: href("/events/", lang) };
+---
+
+<Base lang={lang} title={`${a.account.title} — ${t.site.name}`} description={a.account.lede}>
+  <header class="page-head">
+    <div class="wrap">
+      <span class="eyebrow">{a.account.eyebrow}</span>
+      <h1>{a.account.title}</h1>
+      <p class="lede">{a.account.lede}</p>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap wrap--narrow">
+      <div data-app data-t={JSON.stringify(a)} data-locale={lang === "zh" ? "zh-CN" : "en"} data-links={JSON.stringify(links)}>
+        <p class="app-note">{APP_ENABLED ? loading : t.app.unavailable}</p>
+      </div>
+      {APP_ENABLED && <OrganisePanel lang={lang} />}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { APP_ENABLED, GOOGLE_CLIENT_ID } from "../lib/app/config";
+  import {
+    api, displayName, errorText, esc, fill, formatWhen, getSession, hasEnded, login, loginWithGoogle,
+    logout, mount, register, type Registration, type Strings,
+  } from "../lib/app/client";
+
+  const ctx = mount<Strings<"loading" | "failed" | "online" | "status" | "account">>();
+
+  /** Where to go after signing in: only a path on this site is accepted. */
+  function nextPath(): string | null {
+    const next = new URLSearchParams(location.search).get("next");
+    return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  }
+
+  if (ctx && APP_ENABLED) {
+    const { root, t, locale, links } = ctx;
+    const a = t.account;
+
+    // a full load, so the organiser panel below starts from the new session too
+    const signedIn = () => location.assign(nextPath() ?? location.pathname);
+
+    function renderSignIn() {
+      let creating = false;
+      root.innerHTML = `
+        <form class="app-form">
+          <label class="app-field" data-nickname hidden><span>${esc(a.nickname)}</span><input name="nickname" autocomplete="name" maxlength="50" /></label>
+          <label class="app-field"><span>${esc(a.email)}</span><input name="email" type="email" autocomplete="email" required /></label>
+          <label class="app-field"><span>${esc(a.password)}</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <p class="app-error" role="alert" hidden></p>
+          <div class="app-row">
+            <button class="btn" type="submit">${esc(a.signIn)}</button>
+            <button class="app-link" type="button" data-toggle>${esc(a.toRegister)}</button>
+          </div>
+          <div data-google></div>
+        </form>`;
+
+      const form = root.querySelector("form")!;
+      const error = form.querySelector<HTMLElement>(".app-error")!;
+      const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      const nickname = form.querySelector<HTMLElement>("[data-nickname]")!;
+      const toggle = form.querySelector<HTMLElement>("[data-toggle]")!;
+
+      const fail = (e: unknown) => {
+        error.textContent = errorText(e, t.failed);
+        error.hidden = false;
+      };
+
+      toggle.addEventListener("click", () => {
+        creating = !creating;
+        nickname.hidden = !creating;
+        nickname.querySelector("input")!.required = creating;
+        submit.textContent = creating ? a.register : a.signIn;
+        toggle.textContent = creating ? a.toSignIn : a.toRegister;
+        error.hidden = true;
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const email = String(data.get("email")).trim();
+        const password = String(data.get("password"));
+        submit.disabled = true;
+        error.hidden = true;
+        try {
+          if (creating) await register(email, password, String(data.get("nickname")).trim());
+          else await login(email, password);
+          signedIn();
+        } catch (e) {
+          fail(e);
+          submit.disabled = false;
+        }
+      });
+
+      if (GOOGLE_CLIENT_ID) {
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.onload = () => {
+          const google = (window as any).google;
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (response: { credential: string }) => loginWithGoogle(response.credential).then(signedIn, fail),
+          });
+          google.accounts.id.renderButton(form.querySelector("[data-google]"), {
+            theme: "outline",
+            size: "large",
+            locale,
+          });
+        };
+        document.head.append(script);
+      }
+    }
+
+    async function renderAccount() {
+      const user = getSession()!.user;
+      root.innerHTML = `
+        <div class="app-row">
+          <p class="app-when">${esc(fill(a.hello, { name: displayName(user) }))}</p>
+          <button class="app-link" type="button" data-signout>${esc(a.signOut)}</button>
+        </div>
+        <h2 class="h2" style="margin-top:3rem">${esc(a.myTitle)}</h2>
+        <div class="app-list" data-list><p class="app-note">${esc(t.loading)}</p></div>`;
+
+      root.querySelector("[data-signout]")!.addEventListener("click", async () => {
+        await logout();
+        location.reload();
+      });
+
+      const list = root.querySelector<HTMLElement>("[data-list]")!;
+      let mine: Registration[];
+      try {
+        mine = await api<Registration[]>("/registrations/mine");
+      } catch (e) {
+        // an expired session was cleared by the client; show the form again
+        if (!getSession()) return render();
+        list.innerHTML = `<p class="app-error">${esc(errorText(e, t.failed))}</p>`;
+        return;
+      }
+
+      const rows = mine.filter((r) => r.event);
+      if (!rows.length) {
+        list.innerHTML = `<p class="app-note">${esc(a.myEmpty)} <a class="app-link" href="${links.events}">${esc(a.browse)}</a></p>`;
+        return;
+      }
+
+      // what is still to come first, soonest at the top; then the rest, newest first
+      const upcoming = (r: Registration) => r.status !== "CANCELED" && r.event!.status !== "CANCELED" && !hasEnded(r.event!);
+      const time = (r: Registration) => new Date(r.event!.startTime).getTime();
+      rows.sort((x, y) => Number(upcoming(y)) - Number(upcoming(x)) || (upcoming(x) ? time(x) - time(y) : time(y) - time(x)));
+
+      list.innerHTML = rows
+        .map((r) => {
+          const event = r.event!;
+          const off = !upcoming(r);
+          const status = event.status === "CANCELED" ? "CANCELED" : r.status;
+          return `
+            <article class="app-item">
+              <span class="app-tag"${off ? " data-off" : ""}>${esc(t.status[status as keyof typeof t.status] ?? status)}</span>
+              <h3><a href="${links.event}?id=${encodeURIComponent(event.id)}">${esc(event.title)}</a></h3>
+              <p class="app-when">${esc(formatWhen(event.startTime, event.endTime, locale))}</p>
+              <p class="app-note">${esc(event.isOnline ? t.online : event.locationText)}</p>
+              ${off ? "" : `<div><button class="app-link" type="button" data-cancel="${esc(event.id)}">${esc(a.cancel)}</button></div>`}
+            </article>`;
+        })
+        .join("");
+
+      list.addEventListener("click", async (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-cancel]");
+        if (!button || !confirm(a.cancelConfirm)) return;
+        button.disabled = true;
+        try {
+          await api(`/events/${button.dataset.cancel}/register/cancel`, { method: "POST" });
+          renderAccount();
+        } catch (e) {
+          alert(errorText(e, t.failed));
+          button.disabled = false;
+        }
+      });
+    }
+
+    function render() {
+      if (getSession()) renderAccount();
+      else renderSignIn();
+    }
+
+    render();
+  }
+</script>

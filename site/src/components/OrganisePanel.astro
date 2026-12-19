@@ -1,0 +1,231 @@
+---
+/**
+ * Event management for people who run a centre's events, shown under the
+ * account page. It stays hidden unless the signed-in account has that role.
+ */
+import { getContent, type Lang } from "../i18n";
+import { href } from "../lib/url";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { failed, online, status, organise } = getContent(lang).t.app;
+---
+
+<div
+  id="organise"
+  data-organise
+  data-t={JSON.stringify({ failed, online, status, organise })}
+  data-locale={lang === "zh" ? "zh-CN" : "en"}
+  data-links={JSON.stringify({ event: href("/events/register/", lang) })}
+  hidden
+>
+  <h2 class="h2" style="margin-top:4rem">{organise.title}</h2>
+  <p class="app-note" style="margin-top:0.8rem">{organise.lede}</p>
+  <div data-panel style="margin-top:2rem"></div>
+</div>
+
+<script>
+  import { APP_ENABLED } from "../lib/app/config";
+  import {
+    api, displayName, errorText, esc, formatWhen, getSession, hasEnded, managedOrgs, mount, toLocalInput,
+    type ApiEvent, type Membership, type Page, type Registration, type Strings, type User,
+  } from "../lib/app/client";
+
+  type Space = { id: string; organizationId: string | null };
+
+  const ctx = mount<Strings<"failed" | "online" | "status" | "organise">>("[data-organise]");
+
+  if (ctx && APP_ENABLED && getSession()) {
+    const { t, locale, links } = ctx;
+    const root = ctx.root.querySelector<HTMLElement>("[data-panel]")!;
+    const o = t.organise;
+    const status = (key: string) => t.status[key as keyof typeof t.status] ?? key;
+
+    let orgs: Membership[] = [];
+    let spaces: Space[] = [];
+    let orgId = "";
+    let events: ApiEvent[] = [];
+    /** The event in the form: one being edited, "new", or null when the form is closed. */
+    let editing: ApiEvent | "new" | null = null;
+    /** Registrations shown under an event, by event id. */
+    const lists = new Map<string, Registration[]>();
+
+    function formHtml(): string {
+      if (!editing) return "";
+      const event = editing === "new" ? null : editing;
+      return `
+        <form class="app-form" style="margin-top:2rem">
+          <label class="app-field"><span>${esc(o.fTitle)}</span><input name="title" required maxlength="200" value="${esc(event?.title)}" /></label>
+          <div class="app-row" style="align-items:start">
+            <label class="app-field" style="flex:1 1 12rem"><span>${esc(o.fStart)}</span><input name="start" type="datetime-local" required value="${event ? toLocalInput(event.startTime) : ""}" /></label>
+            <label class="app-field" style="flex:1 1 12rem"><span>${esc(o.fEnd)}</span><input name="end" type="datetime-local" required value="${event ? toLocalInput(event.endTime) : ""}" /></label>
+          </div>
+          <label class="app-field"><span>${esc(o.fMode)}</span>
+            <select name="mode">
+              <option value="place">${esc(o.inPerson)}</option>
+              <option value="online"${event?.isOnline ? " selected" : ""}>${esc(t.online)}</option>
+            </select>
+          </label>
+          <label class="app-field"><span>${esc(o.fLocation)}</span><input name="location" maxlength="500" value="${esc(event?.locationText)}" /></label>
+          <label class="app-field"><span>${esc(o.fCapacity)}</span><input name="capacity" type="number" min="1" step="1" value="${esc(event?.capacity)}" /></label>
+          <label class="app-field"><span>${esc(o.fDescription)}</span><textarea name="description">${esc(event?.description)}</textarea></label>
+          <p class="app-error" role="alert" hidden></p>
+          <div class="app-row">
+            <button class="btn" type="submit">${esc(event ? o.save : o.publish)}</button>
+            <button class="app-link" type="button" data-act="close">${esc(o.close)}</button>
+          </div>
+        </form>`;
+    }
+
+    function eventHtml(event: ApiEvent): string {
+      const live = event.status !== "CANCELED" && !hasEnded(event);
+      const people = lists.get(event.id);
+      const act = (name: string, label: string) =>
+        `<button class="app-link" type="button" data-act="${name}" data-id="${esc(event.id)}">${esc(label)}</button>`;
+      return `
+        <article class="app-item">
+          <span class="app-tag"${live ? "" : " data-off"}>${esc(status(event.status))}</span>
+          <h3><a href="${links.event}?id=${encodeURIComponent(event.id)}">${esc(event.title)}</a></h3>
+          <p class="app-when">${esc(formatWhen(event.startTime, event.endTime, locale))}</p>
+          <p class="app-note">${esc(event.isOnline ? t.online : event.locationText)}</p>
+          <div class="app-row">
+            ${live ? act("edit", o.edit) : ""}
+            ${event.status === "DRAFT" ? act("publish", o.publish) : ""}
+            ${act("people", o.registrations)}
+            ${live ? act("cancel", o.cancel) : ""}
+          </div>
+          ${
+            people
+              ? people.length
+                ? `<ul class="app-note">${people
+                    .map((r) => `<li>${esc(displayName(r.user))} · ${esc(r.user?.email)} · ${esc(status(r.status))}</li>`)
+                    .join("")}</ul>`
+                : `<p class="app-note">${esc(o.noRegistrations)}</p>`
+              : ""
+          }
+        </article>`;
+    }
+
+    function render() {
+      root.innerHTML = `
+        <div class="app-row">
+          ${
+            orgs.length > 1
+              ? `<label class="app-field"><span>${esc(o.org)}</span><select data-org>${orgs
+                  .map((m) => `<option value="${esc(m.organizationId)}"${m.organizationId === orgId ? " selected" : ""}>${esc(m.organizationName)}</option>`)
+                  .join("")}</select></label>`
+              : `<p class="app-when">${esc(orgs[0].organizationName)}</p>`
+          }
+          ${editing ? "" : `<button class="btn" type="button" data-act="new">${esc(o.create)}</button>`}
+        </div>
+        ${formHtml()}
+        <div class="app-list">${events.length ? events.map(eventHtml).join("") : `<p class="app-note">${esc(o.empty)}</p>`}</div>`;
+    }
+
+    async function load() {
+      events = (await api<Page<ApiEvent>>(`/organizations/${orgId}/events?limit=100`)).items;
+      render();
+    }
+
+    async function save(form: HTMLFormElement) {
+      const data = new FormData(form);
+      const error = form.querySelector<HTMLElement>(".app-error")!;
+      const start = new Date(String(data.get("start")));
+      const end = new Date(String(data.get("end")));
+      const isOnline = data.get("mode") === "online";
+      const location = String(data.get("location")).trim();
+      const capacity = String(data.get("capacity")).trim();
+
+      const problem = end <= start ? o.endBeforeStart : !isOnline && !location ? o.needLocation : "";
+      error.textContent = problem;
+      error.hidden = !problem;
+      if (problem) return;
+
+      const body = {
+        title: String(data.get("title")).trim(),
+        description: String(data.get("description")).trim(),
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        isOnline,
+        locationText: location || null,
+        capacity: capacity ? Number(capacity) : null,
+      };
+      const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      submit.disabled = true;
+      try {
+        if (editing === "new") {
+          const spaceId = spaces.find((s) => s.organizationId === orgId)?.id;
+          await api("/events", { method: "POST", body: { ...body, organizationId: orgId, spaceId } });
+        } else await api(`/events/${editing!.id}`, { method: "PATCH", body });
+        editing = null;
+        await load();
+      } catch (e) {
+        error.textContent = errorText(e, t.failed);
+        error.hidden = false;
+        submit.disabled = false;
+      }
+    }
+
+    root.addEventListener("submit", (event) => {
+      event.preventDefault();
+      save(event.target as HTMLFormElement);
+    });
+
+    root.addEventListener("change", (event) => {
+      const select = (event.target as HTMLElement).closest<HTMLSelectElement>("[data-org]");
+      if (!select) return;
+      orgId = select.value;
+      editing = null;
+      lists.clear();
+      load();
+    });
+
+    root.addEventListener("click", async (click) => {
+      const button = (click.target as HTMLElement).closest<HTMLButtonElement>("[data-act]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const event = events.find((e) => e.id === id);
+      try {
+        switch (button.dataset.act) {
+          case "new":
+            editing = "new";
+            return render();
+          case "close":
+            editing = null;
+            return render();
+          case "edit":
+            editing = event!;
+            render();
+            return root.querySelector("form")!.scrollIntoView({ block: "start" });
+          case "people":
+            if (lists.has(id!)) lists.delete(id!);
+            else lists.set(id!, (await api<Page<Registration>>(`/events/${id}/registrations?limit=100`)).items);
+            return render();
+          case "publish":
+            await api(`/events/${id}/publish`, { method: "POST" });
+            return await load();
+          case "cancel":
+            if (!confirm(o.cancelConfirm)) return;
+            await api(`/events/${id}/cancel`, { method: "POST" });
+            return await load();
+        }
+      } catch (e) {
+        alert(errorText(e, t.failed));
+      }
+    });
+
+    (async () => {
+      // roles can change after sign-in, so ask again rather than trust the stored copy
+      const [me, mine] = await Promise.all([api<User>("/auth/me"), api<Space[]>("/spaces/mine")]);
+      orgs = managedOrgs(me);
+      spaces = mine;
+      if (!orgs.length) return;
+      orgId = orgs[0].organizationId;
+      await load();
+      ctx.root.hidden = false;
+      if (location.hash === "#organise") ctx.root.scrollIntoView();
+    })().catch(() => {
+      // The panel stays hidden; the account section above reports what went wrong.
+    });
+  }
+</script>

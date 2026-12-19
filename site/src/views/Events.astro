@@ -5,6 +5,7 @@ import Divider from "../components/Divider.astro";
 import Lotus from "../components/Lotus.astro";
 import { getContent, type Lang } from "../i18n";
 import { href } from "../lib/url";
+import { APP_ENABLED } from "../lib/app/config";
 
 interface Props { lang?: Lang }
 const lang: Lang = Astro.props.lang ?? "en";
@@ -19,6 +20,29 @@ const { t, events, eventPosters, seasonEvents, pastEvents } = getContent(lang);
       <p class="lede" data-reveal style="--i:2">{t.events.lede}</p>
     </div>
   </header>
+
+  {APP_ENABLED && (
+  <section
+    class="section"
+    style="padding-top:0"
+    data-app
+    data-t={JSON.stringify({ online: t.app.online, live: t.app.live })}
+    data-locale={lang === "zh" ? "zh-CN" : "en"}
+    data-links={JSON.stringify({ event: href("/events/register/", lang) })}
+    hidden
+  >
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">{t.app.live.eyebrow}</span>
+          <h2 class="h2">{t.app.live.title}</h2>
+        </div>
+        <p class="small muted" style="max-width:34ch">{t.app.live.note}</p>
+      </div>
+      <div class="app-cards" data-live></div>
+    </div>
+  </section>
+  )}
 
   {events.length > 0 && (
   <section class="section" style="padding-top:0">
@@ -170,6 +194,35 @@ const { t, events, eventPosters, seasonEvents, pastEvents } = getContent(lang);
     </div>
   </section>
 </Base>
+
+<script>
+  import { APP_ENABLED, ORG_ID } from "../lib/app/config";
+  import { api, esc, formatWhen, mount, type ApiEvent, type Page, type Strings } from "../lib/app/client";
+
+  // Events open for registration come from the API. The section stays hidden
+  // when there are none, or when the API cannot be reached.
+  const ctx = mount<Strings<"online" | "live">>();
+  if (ctx && APP_ENABLED) {
+    const { root, t, locale, links } = ctx;
+    const query = "/events?limit=50" + (ORG_ID ? `&organizationId=${encodeURIComponent(ORG_ID)}` : "");
+    api<Page<ApiEvent>>(query).then(({ items }) => {
+      if (!items.length) return;
+      root.querySelector("[data-live]")!.innerHTML = items
+        .map(
+          (event) => `
+            <article class="app-item">
+              ${event.organization ? `<span class="app-tag">${esc(event.organization.name)}</span>` : ""}
+              <h3>${esc(event.title)}</h3>
+              <p class="app-when">${esc(formatWhen(event.startTime, event.endTime, locale))}</p>
+              <p class="app-note">${esc(event.isOnline ? t.online : event.locationText)}</p>
+              <div><a class="app-link" href="${links.event}?id=${encodeURIComponent(event.id)}">${esc(t.live.details)}</a></div>
+            </article>`
+        )
+        .join("");
+      root.hidden = false;
+    }, () => {});
+  }
+</script>
 
 <style>
   .events { display: grid; gap: clamp(3rem, 7vw, 6rem); }
